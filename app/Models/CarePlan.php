@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class CarePlan extends Model
 {
+    protected $table = 'care_plans';
+
+    protected $fillable = [
+        'resident_id',
+        'plan_info',
+        'health_info',
+        'risk_info',
+        'review_info',
+        'documents',
+    ];
+
     protected $casts = [
         'plan_info' => 'array',
         'health_info' => 'array',
@@ -13,6 +24,8 @@ class CarePlan extends Model
         'review_info' => 'array',
         'documents' => 'array',
     ];
+
+    
 
     protected $appends = [
         'title',

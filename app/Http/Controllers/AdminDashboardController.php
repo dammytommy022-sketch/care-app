@@ -23,9 +23,10 @@ class AdminDashboardController extends Controller
                 'tasks' => Task::where('status', 'pending')->count(),
                 'Pending Tasks' => $tasks->count(),
                 'Overdue Tasks' => $tasks->where('due_date', '<', now())->count(),
+                'Care Plans' => CarePlan::count(),
             ],
             'activities' => [
-                'New resident added',
+                'New resident added', 
                 'Task completed by staff',
                 'Manager assigned a task',
             ],

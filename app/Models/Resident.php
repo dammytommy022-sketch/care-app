@@ -31,6 +31,8 @@ class Resident extends Model
         'legal_safeguarding_info' => 'array',
         'daily_living_info' => 'array',
         'documents' => 'array',
+        'medical_info->medical_conditions' => 'array',
+
     ];
 
     protected $appends = [
@@ -50,13 +52,22 @@ class Resident extends Model
         return $this->placement_info['status'] ?? 'active';
     }
 
+    public function activities()
+    {
+        return $this->hasMany(\App\Models\Activity::class);
+    }
+
     public function carePlans()
     {
         return $this->hasMany(CarePlan::class);
     }
 
+    
+
     public function careLogs()
     {
         return $this->hasMany(CareLog::class);
     }
+
+    
 }

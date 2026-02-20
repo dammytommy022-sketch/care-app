@@ -19,29 +19,42 @@
     </div>
 
     {{-- STATS --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 
-        <div class="bg-white border border-slate-100 rounded-xl p-5">
-            <p class="text-sm text-slate-500">Residents</p>
-            <p class="text-3xl font-bold text-slate-900">{{ $stats['residents'] }}</p>
-        </div>
+      <x-stat-card 
+          title="Active Residents" 
+          :value="$stats['residents']" 
+          icon="users"
+          color="bg-blue-50"
+          iconColor="text-blue-600"
+      />
 
-        <div class="bg-white border border-slate-100 rounded-xl p-5">
-            <p class="text-sm text-slate-500">Staff</p>
-            <p class="text-3xl font-bold text-slate-900">{{ $stats['staff'] }}</p>
-        </div>
+      <x-stat-card 
+          title="Active Care Plans" 
+          :value=" $stats['Care Plans'] " 
+          icon="file-text"
+          color="bg-emerald-50"
+          iconColor="text-emerald-600"
+      />
 
-        <div class="bg-white border border-slate-100 rounded-xl p-5">
-            <p class="text-sm text-slate-500">Active Tasks</p>
-            <p class="text-3xl font-bold text-slate-900">{{ $stats['tasks'] }}</p>
-        </div>
+      <x-stat-card 
+          title="Pending Tasks" 
+          :value=" $stats['tasks'] " 
+          icon="clipboard-list"
+          color="bg-amber-50"
+          iconColor="text-amber-600"
+      />
 
-        <div class="bg-white border border-slate-100 rounded-xl p-5">
-            <p class="text-sm text-slate-500">Managers</p>
-            <p class="text-3xl font-bold text-slate-900">{{ $stats['managers'] }}</p>
-        </div>
+      <x-stat-card 
+          title="Overdue Tasks" 
+          :value=" $stats['Overdue Tasks'] " 
+          icon="alert-circle"
+          color="bg-red-50"
+          iconColor="text-red-600"
+      />
 
-    </div>
+  </div>
+
 
     {{-- QUICK ACTIONS --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

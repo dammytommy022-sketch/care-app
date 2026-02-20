@@ -106,6 +106,18 @@ class ResidentController extends Controller
 
     public function show(Resident $resident)
     {
-        return view('residents.show', compact('resident'));
+        $resident->load([
+            'carePlans' => fn($q) => $q->latest(),
+            'careLogs' => fn($q) => $q->latest(),
+            'activities' => fn($q) => $q->latest(),
+        ]);
+        
+        return view('residents.show', [
+            'resident' => $resident,
+            'carePlans' => $resident->carePlans,
+            'careLogs' => $resident->careLogs,
+            'activities' => $resident->activities,
+        ]);
     }
+
 }

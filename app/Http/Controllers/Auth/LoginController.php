@@ -30,15 +30,21 @@ class LoginController extends Controller
 
         $user = Auth::user();
 
-        return match ($user->role) {
-            'admin'   => redirect()->intended('/admin/dashboard'),
-            'manager' => redirect()->intended('/manager/dashboard'),
-            'team_leader' => redirect()->intended('/team_leader/dashboard'),
-            'worker'  => redirect()->intended('/worker/dashboard'),
-            default   => redirect('/login')->withErrors([
-                'email' => 'Unauthorized role.',
-            ]),
-        };
+        if (auth()->check()) {
+            $role = auth()->user()->role;
+
+            return match ($role) {
+                'admin' => redirect()->route('admin.dashboard'),
+                'manager' => redirect()->route('manager.dashboard'),
+                'team_leader' => redirect()->route('team_leader.dashboard'),
+                'worker' => redirect()->route('worker.dashboard'),
+                default => redirect()->route('login'),
+            };
+        }
+
+        return redirect()->route('login');
+
+        
     }
 
     public function logout(Request $request)

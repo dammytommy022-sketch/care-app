@@ -31,7 +31,7 @@
                 @endif
 
                 <!-- Form -->
-                <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                <form method="POST" action="{{ route('authenticate') }}" class="space-y-4">
                     @csrf
 
                     <!-- Email -->
@@ -98,5 +98,7 @@
     </div>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+   
+
 </body>
 </html>

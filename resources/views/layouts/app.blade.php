@@ -27,15 +27,16 @@
         @include('components.icons.sprite')
         @php
             $user = auth()->user();
-            $role = $user->role;
+            $role = $user->role ?? null;
 
-            $navItems = [
+            $navItems = $role ? [
                 ['name' => 'Dashboard', 'route' => $role.'.dashboard', 'icon' => '📊'],
                 ['name' => 'Residents', 'route' => 'residents.index', 'icon' => '👥'],
                 ['name' => 'Tasks', 'route' => $role.'.tasks', 'icon' => '📋'],
                 ['name' => 'Staff', 'route' => $role.'.staff', 'icon' => '🧑‍💼', 'administrator' => true],
-            ];
+            ] : [];
         @endphp
+
         <div x-data="{ mobileOpen: false }" class="min-h-screen">
 
             {{-- DESKTOP SIDEBAR --}}
@@ -73,7 +74,7 @@
                             class="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-slate-50"
                         >
                             <div class="h-9 w-9 rounded-full bg-slate-200 flex items-center justify-center font-bold">
-                                {{ strtoupper(substr($user->name, 0, 2)) }}
+                                {{ strtoupper(substr($user->name, 0, 1)).strtoupper(substr(strrchr($user->name, ' '), 1, 1)) }}
                             </div>
 
                             <div class="flex-1 text-left">
@@ -160,37 +161,16 @@
         @include('residents.partials.modal')
 
 
-        <script>
-            function closeResidentModal() {
-                document.getElementById('residentModal').classList.add('hidden')
-            }
-            
-            function openResidentModal() { 
-                document.getElementById('residentForm').action = "/residents";
-                document.getElementById('formMethod').value = "POST";
-                document.getElementById('modalTitle').innerText = "Add Resident";
-                document.getElementById('residentModal').classList.remove('hidden');
-            }
-
-            function editResident(id) {
-                fetch(`/residents/${id}/edit`)
-                    .then(res => res.json())
-                    .then(data => {
-                        fillResidentForm(data);
-                        document.getElementById('residentForm').action = `/residents/${id}`;
-                        document.getElementById('formMethod').value = "PUT";
-                        document.getElementById('modalTitle').innerText = "Edit Resident";
-                        document.getElementById('residentModal').classList.remove('hidden');
-                    });
-            }
-            
-        </script>
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!-- FontAwesome JS-->
     <script defer src="{{asset('assets/fontawesome/js/all.min.js')}}"></script>
+    <script src="{{ asset('assets/js/appline.js') }}"></script>
     
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 
 
 </body>
