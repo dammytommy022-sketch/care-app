@@ -33,7 +33,15 @@ class ResidentController extends Controller
             'medical_info' => 'nullable|array',
         ]);
 
-        $resident_id = "RHCA" . str_pad(3, "0", STR_PAD_LEFT);
+        $lastResident = \App\Models\Resident::where('resident_id', 'like', 'RHCA%')
+            ->orderBy('resident_id', 'desc')
+            ->first();
+
+        $nextNumber = $lastResident
+            ? intval(substr($lastResident->resident_id, 4)) + 1
+            : 1;
+
+        $resident_id = 'RHCA' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
         $resident = Resident::create([
             'resident_id' => $resident_id,

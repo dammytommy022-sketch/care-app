@@ -11,6 +11,7 @@ use App\Http\Controllers\CarePlanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\CareLogController;
+use App\Http\Controllers\ProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -109,6 +110,7 @@ Route::middleware(['auth', 'role:worker'])
 
     });
 
+    
 /*
 |--------------------------------------------------------------------------
 | SHARED RESIDENT ROUTES (Admin, Manager, Team Leader)
@@ -150,7 +152,9 @@ Route::middleware(['auth'])
 
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [UserController::class, 'profile'])->name('profile');
+    //Route::get('/profile', [UserController::class, 'profile'])->name('profile');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 
