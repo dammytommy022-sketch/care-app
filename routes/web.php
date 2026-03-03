@@ -12,6 +12,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\CareLogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StaffController;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,7 +52,10 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/residents', [AdminDashboardController::class, 'index'])->name('residents');
-        Route::get('/staff', [AdminDashboardController::class, 'index'])->name('staff');
+        //Route::get('/staff', [AdminDashboardController::class, 'index'])->name('staff');
+        Route::get('/staff', [StaffController::class, 'index'])->name('staff');
+        Route::post('/invite', [StaffController::class, 'invite'])->name('invite');
+
         Route::get('/tasks', [AdminDashboardController::class, 'index'])->name('tasks');
 
     });
@@ -157,6 +161,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
+Route::get('/staff/complete-profile/{user}', 
+    [StaffController::class, 'showCompleteProfile']
+)->name('staff.complete.profile')
+->middleware('signed');
 
 /*
 |--------------------------------------------------------------------------

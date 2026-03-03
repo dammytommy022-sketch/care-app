@@ -78,7 +78,7 @@
                             </div>
 
                             <div class="flex-1 text-left">
-                                <p class="text-sm font-medium text-slate-900 truncate">
+                                <p class="text-sm font-small text-slate-900 truncate">
                                     {{ $user->name }}
                                 </p>
                                 <p class="text-xs text-slate-500">
