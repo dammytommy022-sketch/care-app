@@ -7,6 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 class Task extends Model
 {
 
+    protected $fillable = [
+        'resident_id',
+        'assigned_to',
+        'task_info',
+        'schedule_info',
+        'meta_info',
+        'status',
+        'completed_at',
+    ];
+
     protected $casts = [
         'task_info'     => 'array',
         'schedule_info' => 'array',
@@ -32,7 +42,7 @@ class Task extends Model
         return $this->belongsTo(Resident::class);
     }
 
-    public function assignedUser()
+    public function assignedTo()
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }

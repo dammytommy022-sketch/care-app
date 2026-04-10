@@ -13,6 +13,8 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\CareLogController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\TaskController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -52,11 +54,14 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/residents', [AdminDashboardController::class, 'index'])->name('residents');
-        //Route::get('/staff', [AdminDashboardController::class, 'index'])->name('staff');
         Route::get('/staff', [StaffController::class, 'index'])->name('staff');
         Route::post('/invite', [StaffController::class, 'invite'])->name('invite');
 
-        Route::get('/tasks', [AdminDashboardController::class, 'index'])->name('tasks');
+        Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
+        Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+        Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+        Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+       
 
     });
 
@@ -165,6 +170,14 @@ Route::get('/staff/complete-profile/{user}',
     [StaffController::class, 'showCompleteProfile']
 )->name('staff.complete.profile')
 ->middleware('signed');
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+});
 
 /*
 |--------------------------------------------------------------------------

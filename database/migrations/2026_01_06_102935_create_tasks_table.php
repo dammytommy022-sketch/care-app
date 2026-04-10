@@ -28,9 +28,11 @@ return new class extends Migration
         $table->json('task_info')->nullable();     // title, description
         $table->json('schedule_info')->nullable(); // due_date, due_time, frequency
         $table->json('meta_info')->nullable();     // priority, category, created_by
+        $table->string('status')->default('pending'); // pending, completed, overdue   
+        $table->timestamp('completed_at')->nullable();
 
         $table->timestamps();
-    });
+    }); 
 
     } 
 

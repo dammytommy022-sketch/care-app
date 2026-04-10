@@ -52,7 +52,8 @@
                     {{-- Nav --}}
                     <nav class="flex-1 px-4 py-6 space-y-1">
                         @foreach ($navItems as $item)
-                            @if (!isset($item['administrator']) || $user->role === 'admin' || $user->role === 'manager')
+                           {{-- @if (!isset($item['administrator']) || $user->role === 'admin' || $user->role === 'manager')--}}
+                            @if (!isset($item['administrator']) || $user->role === 'admin')
                                 <a
                                     href="{{ route($item['route']) }}"
                                     class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition
