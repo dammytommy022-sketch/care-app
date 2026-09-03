@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use App\Mail\StaffInviteMail;
 
 class StaffController extends Controller
@@ -60,9 +61,9 @@ class StaffController extends Controller
             'position'           => 'required|string',
             'role'               => 'required|string',
             'department'         => 'nullable|string',
-            'shift'              => 'nullable|string',
-            'shift_start_time'   => 'nullable|string',
-            'shift_end_time'     => 'nullable|string',
+            'shift'              => 'nullable|in:day,night',
+            'shift_start_time'   => 'nullable|date_format:H:i',
+            'shift_end_time'     => 'nullable|date_format:H:i',
             'bypass_shift_check' => 'boolean',
         ]);
 
@@ -93,6 +94,37 @@ class StaffController extends Controller
             ->send(new StaffInviteMail($user, $tempPassword, $completeProfileUrl));
 
         return back()->with('success', 'Invitation sent successfully');
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name'               => 'required|string|max:255',
+            'email'              => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'position'           => 'required|string',
+            'role'               => 'required|string',
+            'department'         => 'nullable|string',
+            'shift'              => 'nullable|in:day,night',
+            'shift_start_time'   => 'nullable|date_format:H:i',
+            'shift_end_time'     => 'nullable|date_format:H:i',
+            'bypass_shift_check' => 'boolean',
+        ]);
+
+        $user->update([
+            'name'    => $validated['name'],
+            'email'   => $validated['email'],
+            'role'    => $validated['role'],
+            'profile' => array_merge($user->profile ?? [], [
+                'position'           => $validated['position'],
+                'department'         => $validated['department'] ?? null,
+                'shift'              => $validated['shift'] ?? null,
+                'shift_start_time'   => $validated['shift_start_time'] ?? null,
+                'shift_end_time'     => $validated['shift_end_time'] ?? null,
+                'bypass_shift_check' => $validated['bypass_shift_check'] ?? false,
+            ]),
+        ]);
+
+        return back()->with('success', 'Staff details updated');
     }
 
 }

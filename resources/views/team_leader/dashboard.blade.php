@@ -145,7 +145,7 @@
                 <tr class="border-b">
                   <td>{{ $task->title }}</td>
                   <td>{{ $task->resident->full_name ?? '—' }}</td>
-                  <td>{{ $task->assignedUser->name ?? 'Unassigned' }}</td>
+                  <td>{{ $task->assignedTo?->name ?? 'Unassigned' }}</td>
                   <td>
                     <span class="rounded px-2 py-1 text-xs
                       {{ $task->status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700' }}">

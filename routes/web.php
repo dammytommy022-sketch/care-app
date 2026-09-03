@@ -14,6 +14,7 @@ use App\Http\Controllers\CareLogController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\BuildingController;
 
 
 /*
@@ -56,12 +57,20 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/residents', [AdminDashboardController::class, 'index'])->name('residents');
         Route::get('/staff', [StaffController::class, 'index'])->name('staff');
         Route::post('/invite', [StaffController::class, 'invite'])->name('invite');
+        Route::put('/staff/{user}', [StaffController::class, 'update'])->name('staff.update');
 
         Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
         Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
         Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
-       
+        Route::get('/building', [BuildingController::class, 'index'])->name('building');
+        Route::post('/buildings', [BuildingController::class, 'store'])->name('buildings.store');
+        Route::put('/buildings/{building}', [BuildingController::class, 'update'])->name('buildings.update');
+        Route::delete('/buildings/{building}', [BuildingController::class, 'destroy'])->name('buildings.destroy');
+        Route::post('/buildings/{building}/assignments', [BuildingController::class, 'assignStaff'])->name('buildings.assignments.store');
+        Route::delete('/buildings/{building}/assignments/{assignment}', [BuildingController::class, 'removeStaff'])->name('buildings.assignments.destroy');
+        Route::patch('/buildings/{building}/residents/{resident}/assign', [BuildingController::class, 'assignResident'])->name('buildings.residents.assign');
+        Route::patch('/buildings/{building}/residents/{resident}/remove', [BuildingController::class, 'removeResident'])->name('buildings.residents.remove');
 
     });
 

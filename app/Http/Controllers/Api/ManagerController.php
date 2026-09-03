@@ -12,7 +12,7 @@ class ManagerController extends Controller
 {
     public function task(Request $request)
     {
-        $query = Task::with(['resident', 'assignedUser'])
+        $query = Task::with(['resident', 'assignedTo'])
             ->when($request->status, fn ($q) =>
                 $q->where('status', $request->status)
             )
@@ -26,7 +26,7 @@ class ManagerController extends Controller
             'id' => $task->id,
             'title' => $task->task_info['title'] ?? '',
             'resident' => $task->resident?->basic_info['full_name'],
-            'assigned_to' => $task->assignedUser?->name,
+            'assigned_to' => $task->assignedTo?->name,
             'status' => $task->status,
             'due_date' => $task->schedule_info['due_date'] ?? null,
             'completed_at' => $task->completed_at?->toISOString(),

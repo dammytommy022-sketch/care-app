@@ -56,7 +56,7 @@ class Task extends Model
 
     public function getStatusAttribute()
     {
-        return $this->task_info['status'] ?? 'pending';
+        return $this->attributes['status'] ?? 'pending';
     }
 
     public function getPriorityAttribute()
@@ -81,6 +81,6 @@ class Task extends Model
 
     public function getAssignedToNameAttribute()
     {
-        return $this->assignedUser?->name;
+        return $this->assignedTo?->name;
     }
 }

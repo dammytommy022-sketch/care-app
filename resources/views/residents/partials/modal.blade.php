@@ -36,6 +36,13 @@
         document.getElementById('residentForm').action = "/residents";
         document.getElementById('formMethod').value = "POST";
         document.getElementById('modalTitle').innerText = "Add Resident";
+
+        const buildingSelect = document.getElementById('placementBuilding');
+        if (buildingSelect) {
+            buildingSelect.value = '';
+            renderRoomOptions('');
+        }
+
         document.getElementById('residentModal').classList.remove('hidden');
     }
 
@@ -160,7 +167,9 @@
         document.querySelector('[name="basic_info[status]"]').value = data.basic_info.status ?? '';
 
         // PLACEMENT
-        document.querySelector('[name="placement_info[room_number]"]').value = data.placement_info.room_number ?? '';
+        const buildingSelect = document.querySelector('[name="building_id"]');
+        if (buildingSelect) buildingSelect.value = data.building_id ?? '';
+        renderRoomOptions(data.building_id ?? '', data.placement_info.room_number ?? '');
         document.querySelector('[name="placement_info[admission_date]"]').value = data.placement_info.admission_date ?? '';
 
         // GUARDIAN

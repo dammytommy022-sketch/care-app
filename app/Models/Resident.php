@@ -19,6 +19,7 @@ class Resident extends Model
         'legal_safeguarding_info',
         'daily_living_info',
         'documents',
+        'building_id',
     ];
     protected $casts = [
         'basic_info' => 'array',
@@ -62,7 +63,9 @@ class Resident extends Model
         return $this->hasMany(CarePlan::class);
     }
 
-    
+    public function building(){
+        return $this->belongsTo(Building::class);
+    }
 
     public function careLogs()
     {

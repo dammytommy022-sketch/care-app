@@ -28,6 +28,20 @@
     // Group users by position
     $staffByPosition = $users->groupBy(fn($u) => $u->profile['position'] ?? 'support_worker');
     $activeStaff     = $users->filter(fn($u) => $u->is_active !== false)->count();
+
+    // Slim staff data for the edit modal (Alpine)
+    $staffForJs = $users->map(fn($u) => [
+        'id'                 => $u->id,
+        'name'               => $u->name,
+        'email'              => $u->email,
+        'role'               => $u->role,
+        'position'           => $u->profile['position'] ?? 'support_worker',
+        'department'         => $u->profile['department'] ?? '',
+        'shift'              => $u->profile['shift'] ?? '',
+        'shift_start_time'   => $u->profile['shift_start_time'] ?? '',
+        'shift_end_time'     => $u->profile['shift_end_time'] ?? '',
+        'bypass_shift_check' => (bool) ($u->profile['bypass_shift_check'] ?? false),
+    ])->values();
 @endphp
 
 <div
@@ -342,12 +356,11 @@
                         <select
                             name="shift"
                             x-model="form.shift"
+                            @change="applyShiftTimes()"
                             class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
                         >
-                            <option value="morning">Morning</option>
-                            <option value="afternoon">Afternoon</option>
-                            <option value="night">Night</option>
-                            <option value="flexible">Flexible</option>
+                            <option value="day">Day (9:00 AM – 9:00 PM)</option>
+                            <option value="night">Night (9:00 PM – 9:00 AM)</option>
                         </select>
                     </div>
 
@@ -355,6 +368,10 @@
 
                 {{-- Shift Start + End Times --}}
                 <div class="grid grid-cols-2 gap-4">
+
+                    <div class="col-span-2 -mb-1">
+                        <p class="text-xs text-slate-500">Times are pre-filled from the selected shift — adjust if needed.</p>
+                    </div>
 
                     <div class="space-y-2">
                         <label class="block text-sm font-medium">Shift Start Time</label>
@@ -423,35 +440,294 @@
         </div>
     </div>
 
+    {{-- EDIT MODAL --}}
+    <div
+        x-show="showEditModal"
+        x-cloak
+        x-transition
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+    >
+        <div
+            @click.away="closeEdit()"
+            class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl shadow-xl p-6"
+        >
+            {{-- Modal Header --}}
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-slate-900">Edit Staff Member</h2>
+                <p class="text-sm text-slate-500 mt-1">Update this team member's details</p>
+            </div>
+
+            {{-- Edit Form --}}
+            <form
+                method="POST"
+                :action="`/admin/staff/${editUserId}`"
+                class="space-y-4"
+                @submit="submitting = true"
+            >
+                @csrf
+                @method('PUT')
+
+                {{-- Name --}}
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium">Name *</label>
+                    <input
+                        type="text"
+                        name="name"
+                        x-model="editForm.name"
+                        required
+                        placeholder="John Smith"
+                        class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    >
+                </div>
+
+                {{-- Email --}}
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium">Email Address *</label>
+                    <input
+                        type="email"
+                        name="email"
+                        x-model="editForm.email"
+                        required
+                        placeholder="staff@example.com"
+                        class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    >
+                </div>
+
+                {{-- Position --}}
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium">Position *</label>
+                    <select
+                        name="position"
+                        x-model="editForm.position"
+                        required
+                        class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    >
+                        <option value="admin_staff">Administrator</option>
+                        <option value="manager">Manager</option>
+                        <option value="team_leader">Team Leader</option>
+                        <option value="support_worker">Support Worker</option>
+                    </select>
+                </div>
+
+                {{-- System Role --}}
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium">System Role *</label>
+                    <select
+                        name="role"
+                        x-model="editForm.role"
+                        required
+                        class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    >
+                        <option value="admin">Admin (Full Access)</option>
+                        <option value="manager">Manager</option>
+                        <option value="team_leader">Team Leader</option>
+                        <option value="worker">User (Support Worker)</option>
+                    </select>
+                    <p class="text-xs text-slate-500">Admin role gives full system access. User role has standard permissions.</p>
+                </div>
+
+                {{-- Department + Shift --}}
+                <div class="grid grid-cols-2 gap-4">
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium">Department</label>
+                        <select
+                            name="department"
+                            x-model="editForm.department"
+                            class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        >
+                            <option value="nursing">Nursing</option>
+                            <option value="care">Care</option>
+                            <option value="administration">Administration</option>
+                            <option value="therapy">Therapy</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium">Primary Shift</label>
+                        <select
+                            name="shift"
+                            x-model="editForm.shift"
+                            @change="applyEditShiftTimes()"
+                            class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        >
+                            <option value="day">Day (9:00 AM – 9:00 PM)</option>
+                            <option value="night">Night (9:00 PM – 9:00 AM)</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                {{-- Shift Start + End Times --}}
+                <div class="grid grid-cols-2 gap-4">
+
+                    <div class="col-span-2 -mb-1">
+                        <p class="text-xs text-slate-500">Times are pre-filled from the selected shift — adjust if needed.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium">Shift Start Time</label>
+                        <input
+                            type="time"
+                            name="shift_start_time"
+                            x-model="editForm.shift_start_time"
+                            class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        >
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium">Shift End Time</label>
+                        <input
+                            type="time"
+                            name="shift_end_time"
+                            x-model="editForm.shift_end_time"
+                            class="w-full border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        >
+                    </div>
+
+                </div>
+
+                {{-- Bypass Shift Check --}}
+                <div class="flex items-center gap-2 p-3 bg-slate-50 rounded-lg">
+                    <input type="hidden" name="bypass_shift_check" value="0">
+                    <input
+                        type="checkbox"
+                        id="edit_bypass_shift_check"
+                        name="bypass_shift_check"
+                        value="1"
+                        x-model="editForm.bypass_shift_check"
+                        class="h-4 w-4 rounded border-slate-300"
+                    >
+                    <label for="edit_bypass_shift_check" class="text-sm cursor-pointer">
+                        Allow access outside shift hours (for managers/supervisors)
+                    </label>
+                </div>
+
+                {{-- Footer --}}
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button
+                        type="button"
+                        @click="closeEdit()"
+                        class="px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition text-sm font-medium"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        :disabled="submitting"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition text-sm font-medium disabled:opacity-60"
+                    >
+                        <svg x-show="submitting" class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                        </svg>
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
 </div>
 
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('staffManager', () => ({
             showInviteModal: false,
+            showEditModal: false,
             submitting: false,
 
+            // Slim staff records for the edit modal
+            staff: @json($staffForJs),
+            editUserId: null,
+
+            // Pre-fill times for each primary shift
+            shiftTimes: {
+                day:   { start: '09:00', end: '21:00' },
+                night: { start: '21:00', end: '09:00' },
+            },
+
             form: {
+                name:               '',
                 email:              '',
                 position:           'support_worker',
-                role:               'user',
+                role:               'worker',
                 department:         'care',
-                shift:              'morning',
-                shift_start_time:   '08:00',
-                shift_end_time:     '16:00',
+                shift:              'day',
+                shift_start_time:   '09:00',
+                shift_end_time:     '21:00',
                 bypass_shift_check: false,
+            },
+
+            applyShiftTimes() {
+                const t = this.shiftTimes[this.form.shift]
+                if (!t) return
+                this.form.shift_start_time = t.start
+                this.form.shift_end_time   = t.end
+            },
+
+            applyEditShiftTimes() {
+                const t = this.shiftTimes[this.editForm.shift]
+                if (!t) return
+                this.editForm.shift_start_time = t.start
+                this.editForm.shift_end_time   = t.end
+            },
+
+            editForm: {
+                name:               '',
+                email:              '',
+                position:           'support_worker',
+                role:               'worker',
+                department:         'care',
+                shift:              'day',
+                shift_start_time:   '09:00',
+                shift_end_time:     '21:00',
+                bypass_shift_check: false,
+            },
+
+            openEdit(id) {
+                const s = this.staff.find(x => x.id === id)
+                if (!s) return
+
+                const shift = this.shiftTimes[s.shift] ? s.shift : 'day'
+                const fallback = this.shiftTimes[shift]
+
+                this.editUserId = id
+                this.editForm = {
+                    name:               s.name || '',
+                    email:              s.email || '',
+                    position:           s.position || 'support_worker',
+                    role:               s.role || 'worker',
+                    department:         s.department || 'care',
+                    shift:              shift,
+                    shift_start_time:   s.shift_start_time || fallback.start,
+                    shift_end_time:     s.shift_end_time || fallback.end,
+                    bypass_shift_check: !!s.bypass_shift_check,
+                }
+                this.submitting = false
+                this.showEditModal = true
+            },
+
+            closeEdit() {
+                this.showEditModal = false
+                this.submitting = false
+                this.editUserId = null
             },
 
             resetForm() {
                 this.submitting = false
                 this.form = {
+                    name:               '',
                     email:              '',
                     position:           'support_worker',
-                    role:               'user',
+                    role:               'worker',
                     department:         'care',
-                    shift:              'morning',
-                    shift_start_time:   '08:00',
-                    shift_end_time:     '16:00',
+                    shift:              'day',
+                    shift_start_time:   '09:00',
+                    shift_end_time:     '21:00',
                     bypass_shift_check: false,
                 }
             }

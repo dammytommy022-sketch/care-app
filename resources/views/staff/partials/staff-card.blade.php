@@ -9,7 +9,15 @@
     $initials = substr($initials, 0, 2) ?: strtoupper(substr($user->email, 0, 1));
 @endphp
 
-<div class="bg-white border border-slate-100 rounded-xl p-5 shadow-sm @if(!$isActive) opacity-60 @endif">
+<div
+    role="button"
+    tabindex="0"
+    @click="openEdit({{ $user->id }})"
+    @keydown.enter="openEdit({{ $user->id }})"
+    @keydown.space.prevent="openEdit({{ $user->id }})"
+    aria-label="Edit {{ $user->name ?? $user->email }}"
+    class="group bg-white border border-slate-100 rounded-xl p-5 shadow-sm cursor-pointer transition hover:border-slate-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400 @if(!$isActive) opacity-60 @endif"
+>
     <div class="flex items-start gap-4">
 
         <div class="h-12 w-12 rounded-full ring-2 ring-slate-100 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-600 font-medium text-sm shrink-0">
@@ -23,9 +31,12 @@
                     <h3 class="font-semibold text-slate-900">{{ $user->name ?? "Unnamed" }}</h3>
                     <p class="text-sm text-slate-500 truncate">{{ $user->email }}</p>
                 </div>
-                @if(!$isActive)
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 shrink-0">Inactive</span>
-                @endif
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(!$isActive)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">Inactive</span>
+                    @endif
+                    <i class="fas fa-pen text-xs text-slate-300 group-hover:text-slate-500 transition" aria-hidden="true"></i>
+                </div>
             </div>
 
             <div class="flex flex-wrap gap-2 mt-3">

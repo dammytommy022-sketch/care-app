@@ -34,6 +34,7 @@
                 ['name' => 'Residents', 'route' => 'residents.index', 'icon' => '👥'],
                 ['name' => 'Tasks', 'route' => $role.'.tasks', 'icon' => '📋'],
                 ['name' => 'Staff', 'route' => $role.'.staff', 'icon' => '🧑‍💼', 'administrator' => true],
+                ['name' => 'Building', 'route' => $role.'.building', 'icon' => '🏬', 'administrator' => true],
             ] : [];
         @endphp
 
@@ -129,7 +130,7 @@
                 <div x-show="mobileOpen" class="bg-white border-t shadow">
                     <nav class="p-4 space-y-1">
                         @foreach ($navItems as $item)
-                            @if (!isset($item['administrator']) || $user->role === 'admin' || $user->role === 'manager')
+                            @if (!isset($item['administrator']) || $user->role === 'admin')
 
                                 <a
                                     href="{{ route($item['route']) }}"

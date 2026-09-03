@@ -108,10 +108,16 @@
                                                 : '—' 
                                         }}
                                     </p>
-                                    {{-- ROOM --}}
-                                    <p class="flex-1 min-w-0 text-sm text-slate-500">
+                                    {{-- BUILDING & ROOM --}}
+                                    <p class="flex-1 min-w-0 text-sm text-slate-500 truncate">
                                         <i class="fas fa-location mr-1"></i>
-                                        {{ $resident->placement_info['room_number'] ?? '—' }}
+                                        @if ($resident->building)
+                                            {{ $resident->building->name }}@if (!empty($resident->placement_info['room_number'])) &middot; Room {{ $resident->placement_info['room_number'] }}@endif
+                                        @elseif (!empty($resident->placement_info['room_number']))
+                                            Room {{ $resident->placement_info['room_number'] }}
+                                        @else
+                                            —
+                                        @endif
                                     </p>
                                 </div>
                                 {{-- TAGS --}}

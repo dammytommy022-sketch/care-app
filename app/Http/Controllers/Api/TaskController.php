@@ -10,7 +10,7 @@ class TaskController extends Controller
     public function index()
     {
         return response()->json(
-            Task::with(['resident', 'assignedUser'])
+            Task::with(['resident', 'assignedTo'])
                 ->latest()
                 ->get()
         );

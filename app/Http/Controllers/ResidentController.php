@@ -12,10 +12,11 @@ class ResidentController extends Controller
     {
         $search = $request->query('search');
 
-        $residents = Resident::when($search, function ($q) use ($search) {
-            $q->where('basic_info->first_name', 'like', "%{$search}%")
-                ->orWhere('basic_info->last_name', 'like', "%{$search}%")
-                ->orWhere('placement_info->room_number', 'like', "%{$search}%");
+        $residents = Resident::with('building')
+            ->when($search, function ($q) use ($search) {
+                $q->where('basic_info->first_name', 'like', "%{$search}%")
+                    ->orWhere('basic_info->last_name', 'like', "%{$search}%")
+                    ->orWhere('placement_info->room_number', 'like', "%{$search}%");
             })
             ->latest()
             ->paginate(10);
@@ -28,6 +29,7 @@ class ResidentController extends Controller
         //dd($request->all());
         $validated = $request->validate([
             'basic_info' => 'required|array',
+            'building_id' => 'nullable|exists:buildings,id',
             'placement_info' => 'nullable|array',
             'guardian_info' => 'nullable|array',
             'medical_info' => 'nullable|array',
@@ -46,6 +48,7 @@ class ResidentController extends Controller
         $resident = Resident::create([
             'resident_id' => $resident_id,
             'basic_info' => $validated['basic_info'],
+            'building_id' => $validated['building_id'] ?? null,
             'placement_info' => $validated['placement_info'] ?? null,
             'guardian_info' => $validated['guardian_info'] ?? null,
             'medical_info' => $validated['medical_info'] ?? null,
@@ -60,6 +63,7 @@ class ResidentController extends Controller
     {
         return response()->json([
             'id' => $resident->id,
+            'building_id' => $resident->building_id,
             'basic_info' => [
                 'first_name' => $resident->basic_info['first_name'],
                 'last_name' => $resident->basic_info['last_name'],

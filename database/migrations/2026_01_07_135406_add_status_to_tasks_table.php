@@ -12,13 +12,17 @@ return new class extends Migration
     public function up()
     {
         Schema::table('tasks', function (Blueprint $table) {
-            $table->string('status')
-                ->default('pending')
-                ->after('meta_info');
+            if (! Schema::hasColumn('tasks', 'status')) {
+                $table->string('status')
+                    ->default('pending')
+                    ->after('meta_info');
+            }
 
-            $table->timestamp('completed_at')
-                ->nullable()
-                ->after('status');
+            if (! Schema::hasColumn('tasks', 'completed_at')) {
+                $table->timestamp('completed_at')
+                    ->nullable()
+                    ->after('status');
+            }
         });
     }
 
